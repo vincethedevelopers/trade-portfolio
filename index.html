@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vincent Devano — International Trade Portfolio</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================
+   ROOT & TOKENS
+   ============================ */
+:root {
+  --ivory:       #F8F5F0;
+  --cream:       #EDE8DF;
+  --cream-deep:  #E0D9CC;
+  --white:       #FFFFFF;
+  --ink:         #1A1714;
+  --charcoal:    #2D2926;
+  --gold:        #B8924A;
+  --gold-light:  #D4AF6A;
+  --gold-pale:   #F5EDD9;
+  --warm-gray:   #7A7570;
+  --border:      #DDD8CF;
+  --border-light:#EDEBE6;
+  --teal:        #2A6B5F;
+  --teal-pale:   rgba(42,107,95,.06);
+  --rust:        #8B3A2F;
+  --font-serif:  'Cormorant Garamond', Georgia, serif;
+  --font-body:   'DM Sans', system-ui, sans-serif;
+  --font-mono:   'Space Mono', monospace;
+  --ease:        cubic-bezier(.25,0,0,1);
+  --ease-spring: cubic-bezier(.34,1.3,.64,1);
+}
+
+/* ============================
+   RESET
+   ============================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.65;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:var(--gold-pale);color:var(--ink)}
+
+/* ============================
+   SCROLL PROGRESS BAR
+   ============================ */
+#progress-bar{
+  position:fixed;top:0;left:0;
+  width:0%;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  z-index:2000;
+  transition:width .08s linear;
+  pointer-events:none;
+}
+
+/* ============================
+   CUSTOM CURSOR (desktop)
+   ============================ */
+.c-dot{
+  width:6px;height:6px;
+  background:var(--gold);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .08s;
+}
+.c-ring{
+  width:32px;height:32px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:left .18s var(--ease),top .18s var(--ease),width .25s var(--ease),height .25s var(--ease),opacity .25s;
+  opacity:.55;
+}
+
+/* ============================
+   NAVIGATION
+   ============================ */
+nav{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(248,245,240,.92);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:1.2rem 3rem;
+  transition:padding .35s var(--ease),box-shadow .35s;
+}
+nav.nav-scrolled{
+  padding:.85rem 3rem;
+  box-shadow:0 4px 30px rgba(26,23,20,.06);
+}
+.nav-brand{
+  display:flex;align-items:baseline;gap:.7rem;
+}
+.nav-brand .logo{
+  font-family:var(--font-serif);
+  font-size:1.15rem;font-weight:600;
+  letter-spacing:.04em;color:var(--ink);
+  line-height:1;
+}
+.nav-brand .tagline{
+  font-size:.65rem;
+  font-weight:400;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--warm-gray);
+}
+nav .links{display:flex;gap:2.2rem;align-items:center}
+nav .links a{
+  font-size:.68rem;font-weight:400;
+  letter-spacing:.14em;text-transform:uppercase;
+  text-decoration:none;color:var(--warm-gray);
+  position:relative;transition:color .25s;
+  white-space:nowrap;
+}
+nav .links a::after{
+  content:'';position:absolute;
+  bottom:-4px;left:0;width:0;height:1px;
+  background:var(--gold);
+  transition:width .35s var(--ease);
+}
+nav .links a:hover{color:var(--ink)}
+nav .links a:hover::after{width:100%}
+
+/* ============================
+   LAYOUT
+   ============================ */
+.wrap{max-width:1140px;margin:0 auto;padding:0 3rem}
+section{
+  padding:9rem 0;
+  border-bottom:1px solid var(--border-light);
+  position:relative;overflow:hidden;
+}
+
+/* ============================
+   TYPOGRAPHY
+   ============================ */
+h1,h2,h3{
+  font-family:var(--font-serif);
+  font-weight:500;line-height:1.05;
+  letter-spacing:-.015em;
+}
+h2{
+  font-size:clamp(2.2rem,5vw,3.8rem);
+  letter-spacing:-.025em;
+  margin-bottom:1.5rem;
+}
+h2 em{font-style:italic;color:var(--gold);font-weight:300}
+h3{font-size:1.4rem;font-weight:500;margin-bottom:.5rem}
+p{
+  margin-bottom:1.1rem;max-width:62ch;
+  font-size:.95rem;color:var(--charcoal);
+  line-height:1.8;
+}
+.muted{color:var(--warm-gray)}
+
+/* ============================
+   KICKER LABEL
+   ============================ */
+.kicker{
+  font-family:var(--font-body);
+  font-size:.65rem;text-transform:uppercase;
+  letter-spacing:.24em;color:var(--gold);
+  font-weight:500;display:flex;
+  align-items:center;gap:.8rem;
+  margin-bottom:1.2rem;
+}
+.kicker::before{content:'';width:36px;height:1px;background:var(--gold)}
+
+/* ============================
+   HERO SECTION
+   ============================ */
+header.hero{
+  background:var(--ivory);
+  min-height:92vh;
+  display:flex;align-items:center;
+  padding:10rem 0 8rem;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+
+/* Large decorative BG word */
+.hero-bg{
+  position:absolute;
+  top:50%;right:-3rem;
+  transform:translateY(-50%);
+  font-family:var(--font-serif);
+  font-size:clamp(14rem,24vw,22rem);
+  font-weight:700;color:var(--cream);
+  line-height:1;letter-spacing:-.06em;
+  pointer-events:none;user-select:none;
+  white-space:nowrap;
+  animation:heroBgIn 1.8s .3s var(--ease) both;
+}
+@keyframes heroBgIn{
+  from{opacity:0;transform:translateY(-50%) translateX(60px)}
+  to{opacity:1;transform:translateY(-50%) translateX(0)}
+}
+
+/* Gold left accent line */
+.hero-accent{
+  position:absolute;left:0;top:10%;bottom:10%;
+  width:2px;
+  background:linear-gradient(180deg,transparent,var(--gold) 25%,var(--gold) 75%,transparent);
+  animation:lineIn 1.5s .6s var(--ease) both;
+}
+@keyframes lineIn{from{scaleY:0;opacity:0}to{scaleY:1;opacity:1}}
+
+/* Gold corner ornament */
+.hero-corner{
+  position:absolute;bottom:3rem;right:3rem;
+  width:60px;height:60px;
+  border-right:1px solid var(--gold);
+  border-bottom:1px solid var(--gold);
+  opacity:.35;
+  animation:fadeIn 1s 1.4s both;
+}
+.hero-corner-tl{
+  position:absolute;top:5rem;left:3rem;
+  width:40px;height:40px;
+  border-left:1px solid var(--gold);
+  border-top:1px solid var(--gold);
+  opacity:.3;
+  animation:fadeIn 1s 1.6s both;
+}
+
+.hero-meta{
+  font-family:var(--font-body);
+  font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.22em;color:var(--warm-gray);
+  margin-bottom:1.8rem;
+  animation:slideUp .7s .2s var(--ease) both;
+}
+
+.hero h1{
+  font-size:clamp(3.2rem,9vw,7.5rem);
+  letter-spacing:-.035em;font-weight:300;
+  line-height:.95;margin-bottom:2rem;
+}
+.hero h1 .row{
+  display:block;overflow:hidden;line-height:1.1;
+}
+.hero h1 .row-inner{
+  display:block;
+  animation:slideUp .9s var(--ease) both;
+}
+.hero h1 .row:nth-child(1) .row-inner{animation-delay:.3s}
+.hero h1 .row:nth-child(2) .row-inner{animation-delay:.45s}
+.hero h1 .row:nth-child(3) .row-inner{animation-delay:.6s}
+.hero h1 em{
+  font-style:italic;
+  color:var(--gold);font-weight:300;
+}
+.hero h1 .out{
+  -webkit-text-stroke:1px var(--ink);
+  color:transparent;
+}
+
+.hero-desc{
+  font-size:.95rem;color:var(--warm-gray);
+  max-width:46ch;line-height:1.85;
+  margin-bottom:2.5rem;
+  animation:slideUp .8s .8s var(--ease) both;
+}
+.hero-desc strong{color:var(--ink);font-weight:500}
+
+.hero .tags{
+  display:flex;gap:.6rem;flex-wrap:wrap;
+  animation:slideUp .8s 1s var(--ease) both;
+}
+.hero .tags span{
+  font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--border);padding:.38rem .85rem;
+  border-radius:1px;color:var(--warm-gray);
+  transition:all .3s var(--ease);cursor:default;
+}
+.hero .tags span:hover{
+  border-color:var(--gold);
+  color:var(--gold);background:var(--gold-pale);
+}
+
+/* Scroll CTA */
+.scroll-cue{
+  position:absolute;bottom:2.5rem;left:3rem;
+  display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;
+  animation:fadeIn 1s 1.5s both;
+}
+.scroll-cue span{
+  font-size:.6rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--warm-gray);
+}
+.scroll-cue .scroll-line{
+  width:1px;height:44px;
+  background:linear-gradient(180deg,var(--gold),transparent);
+  animation:scrollPulse 2s 1.5s ease-in-out infinite;
+  transform-origin:top;
+}
+@keyframes scrollPulse{
+  0%,100%{transform:scaleY(1);opacity:.7}
+  50%{transform:scaleY(.4);opacity:.2}
+}
+
+/* ============================
+   SECTION ANIMATIONS (data-anim)
+   ============================ */
+[data-anim]{
+  opacity:0;
+  transition:opacity .85s var(--ease),transform .85s var(--ease),filter .85s var(--ease);
+}
+[data-anim="up"]    {transform:translateY(36px)}
+[data-anim="left"]  {transform:translateX(-36px)}
+[data-anim="right"] {transform:translateX(36px)}
+[data-anim="scale"] {transform:scale(.94)}
+[data-anim="blur"]  {transform:translateY(20px);filter:blur(10px)}
+[data-anim].in{opacity:1;transform:none;filter:none}
+
+[data-delay="1"]{transition-delay:.1s}
+[data-delay="2"]{transition-delay:.2s}
+[data-delay="3"]{transition-delay:.3s}
+[data-delay="4"]{transition-delay:.4s}
+[data-delay="5"]{transition-delay:.5s}
+[data-delay="6"]{transition-delay:.6s}
+[data-delay="7"]{transition-delay:.7s}
+
+/* ============================
+   PROJECT CARDS GRID
+   ============================ */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1.4rem;margin-top:3rem;
+}
+.card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:2rem 1.8rem 1.8rem;
+  text-decoration:none;color:var(--ink);
+  display:block;position:relative;
+  overflow:hidden;
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .4s;
+}
+.card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s var(--ease);
+}
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 24px 60px rgba(26,23,20,.09);
+  border-color:transparent;
+}
+.card:hover::before{transform:scaleX(1)}
+.card .num{
+  font-family:var(--font-serif);
+  font-size:4.5rem;font-weight:300;
+  color:var(--cream);line-height:1;
+  position:absolute;top:.8rem;right:1.2rem;
+  transition:color .35s,transform .35s var(--ease);
+  pointer-events:none;
+}
+.card:hover .num{
+  color:var(--gold-pale);
+  transform:translateY(-3px) scale(1.03);
+}
+.card h3{font-size:1.25rem;font-weight:500;margin:2.2rem 0 .4rem}
+.card p{font-size:.84rem;color:var(--warm-gray);margin:0 0 1.3rem;max-width:100%}
+
+/* ============================
+   BADGE / TAG
+   ============================ */
+.badge,.src{
+  font-family:var(--font-body);
+  font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.1em;font-weight:500;
+  padding:.22rem .65rem;border-radius:1px;
+  border:1px solid var(--border);
+  color:var(--warm-gray);display:inline-block;
+  margin-top:.4rem;
+}
+.badge.act,.src.act{
+  background:var(--gold-pale);
+  border-color:var(--gold);color:var(--gold);
+}
+.badge.read,.src.read{
+  background:var(--teal-pale);
+  border-color:rgba(42,107,95,.3);color:var(--teal);
+}
+
+/* ============================
+   SECTION PROJECT HEADER
+   ============================ */
+.proj-head{
+  display:flex;align-items:baseline;
+  gap:1.2rem;flex-wrap:wrap;
+  margin-bottom:.5rem;
+}
+.proj-head .big{
+  font-family:var(--font-serif);
+  font-size:clamp(4.5rem,14vw,9rem);
+  font-weight:700;color:var(--cream);
+  line-height:.8;letter-spacing:-.05em;
+  transition:color .4s;
+}
+
+/* ============================
+   SUB HEADING
+   ============================ */
+.sub{
+  font-family:var(--font-body);
+  font-size:.64rem;text-transform:uppercase;
+  letter-spacing:.2em;color:var(--gold);
+  font-weight:500;margin:3rem 0 1rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.sub::before{content:'';width:22px;height:1px;background:var(--gold)}
+
+/* ============================
+   PANEL / WIDGET
+   ============================ */
+.panel{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:2rem;margin:1.2rem 0;
+  position:relative;overflow:hidden;
+  transition:box-shadow .35s;
+}
+.panel::before{
+  content:'';position:absolute;
+  left:0;top:0;bottom:0;width:2px;
+  background:var(--gold);opacity:.3;
+  transition:opacity .3s;
+}
+.panel:hover{box-shadow:0 8px 48px rgba(26,23,20,.07)}
+.panel:hover::before{opacity:.7}
+.panel p{font-size:.9rem;max-width:100%}
+
+/* ============================
+   CONTROLS
+   ============================ */
+.ctrl{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.ctrl label{
+  font-family:var(--font-body);
+  font-size:.68rem;font-weight:500;
+  letter-spacing:.05em;color:var(--warm-gray);
+  text-transform:uppercase;
+  display:flex;justify-content:space-between;
+}
+.ctrl label b{color:var(--gold);font-family:var(--font-mono);font-size:.75rem}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  height:2px;background:var(--border);
+  outline:none;border-radius:99px;width:100%;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:16px;height:16px;
+  background:var(--white);
+  border:1.5px solid var(--gold);
+  border-radius:50%;cursor:pointer;
+  box-shadow:0 2px 8px rgba(184,146,74,.25);
+  transition:transform .15s var(--ease-spring);
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;background:var(--white);
+  border:1.5px solid var(--gold);border-radius:50%;cursor:pointer;
+}
+
+select,input[type=number]{
+  font-family:var(--font-body);font-size:.84rem;
+  padding:.5rem .8rem;border:1px solid var(--border);
+  border-radius:2px;background:var(--white);
+  color:var(--ink);outline:none;
+  transition:border-color .25s;width:100%;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23B8924A'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right .8rem center;
+  padding-right:2.2rem;
+}
+select:focus,input[type=number]:focus{border-color:var(--gold)}
+
+/* ============================
+   STAT CARDS
+   ============================ */
+.stat-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+.stat{
+  flex:1;min-width:130px;
+  background:var(--ivory);border:1px solid var(--border);
+  border-radius:2px;padding:.9rem 1.1rem;
+  transition:border-color .25s,transform .3s var(--ease);
+}
+.stat:hover{border-color:var(--gold);transform:translateY(-2px)}
+.stat .l{
+  font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--warm-gray);margin-bottom:.3rem;
+}
+.stat .v{
+  font-family:var(--font-serif);
+  font-weight:600;font-size:2rem;line-height:1;color:var(--ink);
+}
+.stat.total{background:var(--ink);border-color:var(--ink)}
+.stat.total .l{color:var(--gold-light)}
+.stat.total .v{color:var(--white)}
+.stat.good{background:var(--teal-pale);border-color:rgba(42,107,95,.2)}
+.stat.good .v{color:var(--teal)}
+
+/* ============================
+   TABLES
+   ============================ */
+table{width:100%;border-collapse:collapse;font-size:.84rem;margin:.8rem 0}
+th,td{border-bottom:1px solid var(--border-light);padding:.75rem .9rem;text-align:left}
+th{
+  font-family:var(--font-body);font-size:.63rem;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--warm-gray);font-weight:500;
+  border-bottom:1px solid var(--border);
+  background:transparent;padding-bottom:.85rem;
+}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .2s}
+tbody tr:hover td{background:var(--ivory)}
+td.n{font-family:var(--font-mono);text-align:right;font-size:.78rem}
+td.above{color:var(--teal);font-weight:500}
+td.below{color:var(--rust);font-weight:500}
+.tbl-scroll{overflow-x:auto}
+
+/* ============================
+   LEARN GRID
+   ============================ */
+.learn{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.2rem;margin-top:1.4rem;
+}
+.learn>div{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:2px;padding:1.4rem;
+  transition:all .35s var(--ease);
+}
+.learn>div:hover{
+  border-color:var(--gold);
+  transform:translateY(-3px);
+  box-shadow:0 10px 32px rgba(26,23,20,.07);
+}
+.learn h4{
+  font-size:.62rem;text-transform:uppercase;
+  letter-spacing:.14em;color:var(--gold);
+  font-weight:600;margin-bottom:.6rem;
+}
+.learn p{font-size:.86rem;margin:0;color:var(--warm-gray);max-width:100%}
+
+/* ============================
+   NOTE / EVIDENCE
+   ============================ */
+.note{
+  font-family:var(--font-mono);font-size:.68rem;
+  background:var(--ivory);border:1px solid var(--border);
+  border-left:2px solid var(--gold);
+  padding:.6rem .85rem;border-radius:2px;
+  display:block;margin-top:.9rem;
+  color:var(--warm-gray);line-height:1.6;
+}
+.evidence-flag{
+  font-size:.8rem;
+  background:var(--teal-pale);
+  border:1px solid rgba(42,107,95,.2);
+  border-left:2px solid var(--teal);
+  padding:.7rem .9rem;border-radius:2px;
+  margin-bottom:1.3rem;color:var(--teal);font-weight:500;
+}
+
+/* ============================
+   THEME EXPLORER
+   ============================ */
+.theme-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:.6rem;margin:1.2rem 0;
+}
+.theme-btn{
+  font-family:var(--font-body);font-size:.72rem;
+  font-weight:400;text-align:left;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:2px;padding:.9rem 1rem;
+  cursor:pointer;color:var(--warm-gray);
+  letter-spacing:.02em;
+  transition:all .3s var(--ease);
+  line-height:1.4;
+}
+.theme-btn:hover,.theme-btn.active{
+  background:var(--ink);color:var(--white);
+  border-color:var(--ink);transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(26,23,20,.15);
+}
+#themeDetail{
+  margin-top:1rem;background:var(--ink);
+  border-radius:2px;padding:1.8rem;min-height:90px;
+  transition:all .4s var(--ease);
+}
+#themeDetail h4{
+  font-family:var(--font-serif);
+  color:var(--gold-light);font-size:1.5rem;
+  margin-bottom:.4rem;font-weight:400;font-style:italic;
+}
+#themeDetail p{
+  color:rgba(255,255,255,.55);margin:0;
+  font-size:.9rem;max-width:100%;line-height:1.75;
+}
+
+/* ============================
+   THREE STANCES
+   ============================ */
+.stance{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+  gap:1.2rem;margin-top:1.4rem;
+}
+.stance>div{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:2px;padding:1.5rem;
+  position:relative;overflow:hidden;
+  transition:all .4s var(--ease);
+}
+.stance>div::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:2px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s var(--ease);
+}
+.stance .a::after{background:var(--gold)}
+.stance .b::after{background:var(--rust)}
+.stance .c::after{background:var(--teal)}
+.stance>div:hover{
+  transform:translateY(-4px);
+  box-shadow:0 14px 48px rgba(26,23,20,.09);
+  border-color:transparent;
+}
+.stance>div:hover::after{transform:scaleX(1)}
+.stance .who{
+  font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--warm-gray);
+  border:1px solid var(--border);
+  padding:.22rem .55rem;border-radius:1px;
+  display:inline-block;margin-bottom:.9rem;
+}
+.stance h3{font-size:1.1rem;font-weight:500;margin-bottom:.5rem}
+.stance p{font-size:.85rem;margin:0;color:var(--warm-gray);max-width:100%}
+
+/* ============================
+   REFLECTION CARDS
+   ============================ */
+.ref-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:1.4rem;margin-top:2rem;
+}
+.ref-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:2px;padding:1.8rem;
+  position:relative;overflow:hidden;
+  transition:all .4s var(--ease);
+}
+.ref-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+}
+.ref-card:nth-child(1)::before{background:var(--gold)}
+.ref-card:nth-child(2)::before{background:var(--charcoal)}
+.ref-card:nth-child(3)::before{background:var(--teal)}
+.ref-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 20px 60px rgba(26,23,20,.1);
+  border-color:transparent;
+}
+.ref-card .tag{
+  font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--warm-gray);
+  font-weight:500;display:block;margin-bottom:.9rem;
+}
+.ref-card h3{font-size:1.3rem;font-weight:500;margin-bottom:.6rem}
+.ref-card p{font-size:.85rem;color:var(--warm-gray);margin:0;max-width:100%}
+
+/* ============================
+   DIVIDER
+   ============================ */
+.gold-rule{
+  width:50px;height:1px;
+  background:var(--gold);margin:2.5rem 0;
+  opacity:.7;
+}
+
+/* ============================
+   FOOTER
+   ============================ */
+footer{
+  background:var(--ink);
+  padding:5rem 0;text-align:center;
+}
+footer .brand{
+  font-family:var(--font-serif);
+  font-weight:600;font-size:2.5rem;
+  color:var(--white);margin-bottom:.3rem;
+  letter-spacing:-.01em;
+}
+footer .brand em{
+  font-style:italic;
+  color:var(--gold-light);font-weight:300;
+}
+footer .divider{
+  width:36px;height:1px;
+  background:var(--gold);
+  margin:1rem auto 1rem;opacity:.45;
+}
+footer p{
+  color:rgba(255,255,255,.35);
+  font-size:.75rem;letter-spacing:.06em;
+  max-width:100%;margin:0 auto;
+}
+
+/* ============================
+   MISC KEYFRAMES
+   ============================ */
+@keyframes slideUp{
+  from{transform:translateY(100%)}
+  to{transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}to{opacity:1}
+}
+
+/* ============================
+   RESPONSIVE
+   ============================ */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}
+  nav.nav-scrolled{padding:.8rem 1.5rem}
+  nav .links{gap:1.2rem}
+  .wrap{padding:0 1.5rem}
+  section{padding:6rem 0}
+  .hero-bg{display:none}
+}
+@media(max-width:600px){
+  nav .links{display:none}
+  section{padding:4.5rem 0}
+  .wrap{padding:0 1.2rem}
+  .panel{padding:1.4rem}
+  .card{padding:1.5rem}
+  footer{padding:3rem 0}
+}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div id="progress-bar"></div>
+
+<!-- Custom Cursor -->
+<div class="c-dot" id="cDot"></div>
+<div class="c-ring" id="cRing"></div>
+
+<!-- ==================== NAV ==================== -->
+<nav id="mainNav">
+  <div class="nav-brand">
+    <span class="logo">Vincent Devano</span>
+    <span class="tagline">International Trade</span>
+  </div>
+  <span class="links">
+    <a href="#home">Home</a>
+    <a href="#projects">Overview</a>
+    <a href="#p1">Gravity</a>
+    <a href="#p2">Advantage</a>
+    <a href="#p3">H–O</a>
+    <a href="#p4">7 Themes</a>
+    <a href="#p5">Sustainability</a>
+    <a href="#reflection">Reflection</a>
+  </span>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero" id="home">
+  <div class="hero-accent"></div>
+  <div class="hero-corner"></div>
+  <div class="hero-corner-tl"></div>
+  <div class="hero-bg">TRADE</div>
+
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="hero-meta">Course Portfolio &nbsp;·&nbsp; International Trade &nbsp;·&nbsp; 2025</div>
+    <h1>
+      <span class="row"><span class="row-inner">Why Nations</span></span>
+      <span class="row"><span class="row-inner"><span class="out">Trade</span> &amp; <em>Who</em></span></span>
+      <span class="row"><span class="row-inner"><em>Gains</em></span></span>
+    </h1>
+    <p class="hero-desc">
+      A portfolio by <strong>Vincent Devano</strong>. Five concepts from international trade — from predicting trade flows with the gravity model to asking whether trade can ever be sustainable. Each one is something you can calculate, drag, and explore.
+    </p>
+    <div class="tags">
+      <span>Gravity Model</span>
+      <span>Comparative Advantage</span>
+      <span>Heckscher–Ohlin</span>
+      <span>7 Themes</span>
+      <span>Trade &amp; Sustainability</span>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</header>
+
+<!-- ==================== OVERVIEW ==================== -->
+<section id="projects">
+  <div class="wrap">
+    <div class="kicker" data-anim="up">Course Introduction</div>
+    <h2 data-anim="up" data-delay="1">What international trade is <em>really</em> asking</h2>
+    <p data-anim="up" data-delay="2">International trade studies how countries exchange goods, services, and capital — and why. The recurring lesson across the course is that trade almost always creates net gains, but those gains are unevenly shared: there are winners and losers, the losers are loud, and politics follows the losers. The five projects below trace that tension from the math of predicting trade, through the theory of who should produce what, to the open question of whether the whole system can be sustainable.</p>
+
+    <div class="grid">
+      <a class="card" href="#p1" data-anim="up" data-delay="1">
+        <span class="num">01</span>
+        <h3>Gravity Model</h3>
+        <p>Predicting trade volume from GDP and distance — then checking it against reality.</p>
+        <span class="src act">Activity · Spreadsheet</span>
+      </a>
+      <a class="card" href="#p2" data-anim="up" data-delay="2">
+        <span class="num">02</span>
+        <h3>Comparative Advantage</h3>
+        <p>Opportunity cost decides who should specialize — not who's better at everything.</p>
+        <span class="src act">Activity · Spreadsheet</span>
+      </a>
+      <a class="card" href="#p3" data-anim="up" data-delay="3">
+        <span class="num">03</span>
+        <h3>Heckscher–Ohlin</h3>
+        <p>Countries export goods that use their abundant factor intensively.</p>
+        <span class="src act">Activity · Spreadsheet</span>
+      </a>
+      <a class="card" href="#p4" data-anim="up" data-delay="4">
+        <span class="num">04</span>
+        <h3>7 Themes of Trade</h3>
+        <p>The recurring questions that organize all of international economics.</p>
+        <span class="src read">Reading · Notes</span>
+      </a>
+      <a class="card" href="#p5" data-anim="up" data-delay="5">
+        <span class="num">05</span>
+        <h3>Trade &amp; Sustainability</h3>
+        <p>Can global trade go green, or does it need a deeper change?</p>
+        <span class="src read">Reading · Notes</span>
+      </a>
+    </div>
+    <p class="muted" style="margin-top:2rem;font-size:.78rem" data-anim="up" data-delay="6">Source mix: 3 activities + 2 readings — compliant with the assignment rule (max 3 readings, min 2 activities).</p>
+  </div>
+</section>
+
+<!-- ==================== P1 GRAVITY ==================== -->
+<section id="p1">
+  <div class="wrap">
+    <div class="proj-head" data-anim="left">
+      <span class="big">01</span>
+      <span class="badge act">Activity · Gravity Model Spreadsheet</span>
+    </div>
+    <h2 style="margin-top:.8rem" data-anim="up" data-delay="1">The <em>Gravity</em> Model</h2>
+
+    <div class="sub" data-anim="up" data-delay="2">Project Overview</div>
+    <p data-anim="up" data-delay="2">This comes from my "Gravity Model Reality Check" spreadsheet. The gravity model borrows from physics: just as gravitational pull depends on mass and distance, trade between two countries depends on their economic "mass" (GDP) and the distance between them. Bigger and closer economies trade more.</p>
+    <p style="font-family:var(--font-mono);font-size:.8rem;color:var(--warm-gray);margin-bottom:1rem" data-anim="up" data-delay="3">Predicted Trade = A × (GDP_A × GDP_B) / Distance</p>
+    <p data-anim="up" data-delay="3">The task was to predict trade for 12 country pairs, look up the <em>actual</em> trade volume, derive the constant A that the data implies, average it, and measure the <strong>residual</strong> (actual − predicted) to see where the model fits and where it fails.</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Demonstration — Gravity Calculator</div>
+    <div class="panel" data-anim="right" data-delay="2">
+      <p>Pick two economies from my dataset (or set a custom distance), and the model predicts their trade volume. The averaged constant <strong>A&nbsp;=&nbsp;0.0323</strong> comes straight from my spreadsheet.</p>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:flex-end;margin-top:1.2rem">
+        <div class="ctrl" style="flex:1;min-width:140px">
+          <label>Country A</label>
+          <select id="gA"></select>
+        </div>
+        <div class="ctrl" style="flex:1;min-width:140px">
+          <label>Country B</label>
+          <select id="gB"></select>
+        </div>
+        <div class="ctrl" style="flex:1;min-width:160px">
+          <label>Distance (km) <b><span id="gDistV">—</span></b></label>
+          <input type="range" id="gDist" min="500" max="6000" step="10" value="1420">
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="l">GDP A × GDP B</div><div class="v" id="gMass">—</div></div>
+        <div class="stat total"><div class="l">Predicted trade ($bn)</div><div class="v" id="gPred">—</div></div>
+      </div>
+      <span class="note">A = 0.0323 (averaged). Bigger combined GDP ⇒ more trade · greater distance ⇒ less trade.</span>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">Evidence</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <div class="evidence-flag">✓ Real data — from my "Gravity Model — Vincent 2369471" spreadsheet (12 country pairs, derived constant, residuals).</div>
+      <p>Residual for each pair (actual − predicted). Green = trades <em>above</em> the model's prediction, red = <em>below</em>.</p>
+      <canvas id="gravChart" height="160" style="margin-top:1rem"></canvas>
+      <div class="tbl-scroll" style="margin-top:1.5rem">
+        <table id="gravTable">
+          <tr><th>Country A</th><th>Country B</th><th>Pred. ($bn)</th><th>Actual ($bn)</th><th>Residual</th><th>Fit</th></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What Did I Learn?</div>
+    <div class="learn">
+      <div data-anim="up" data-delay="2"><h4>Knowledge</h4><p>Two variables — combined GDP and distance — predict a surprising amount of real trade. Trade isn't random; it has a strong geographic and economic logic.</p></div>
+      <div data-anim="up" data-delay="3"><h4>Skills</h4><p>Building the formula in a spreadsheet, deriving a constant from real data, and using residuals to judge model fit instead of trusting the prediction blindly.</p></div>
+      <div data-anim="up" data-delay="4"><h4>Reflection</h4><p>The big misses were the lesson. India–Pakistan trades far <em>below</em> prediction (residual −78) — politics and conflict suppress trade the gravity model can't see.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P2 COMPARATIVE ADVANTAGE ==================== -->
+<section id="p2">
+  <div class="wrap">
+    <div class="proj-head" data-anim="right">
+      <span class="big">02</span>
+      <span class="badge act">Activity · Advantage Spreadsheet</span>
+    </div>
+    <h2 style="margin-top:.8rem" data-anim="up" data-delay="1">Comparative <em>Advantage</em></h2>
+
+    <div class="sub" data-anim="up" data-delay="2">Project Overview</div>
+    <p data-anim="up" data-delay="2">From my "Absolutely Not!" worksheet on absolute vs comparative advantage. Two countries — <strong>Uzmara</strong> and <strong>Fleuronne</strong> — both make Storm-iron and Sungrain. Uzmara is better at producing <em>both</em>. The surprising result of trade theory: it should still specialize and trade, because what matters is <strong>opportunity cost</strong>, not raw output.</p>
+    <p data-anim="up" data-delay="3">Opportunity cost = what you give up to make one more unit of something else. The country with the <em>lower</em> opportunity cost in a good has the comparative advantage there — and should specialize in it.</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Demonstration — Opportunity Cost Explorer</div>
+    <div class="panel" data-anim="scale" data-delay="2">
+      <p>These are my dataset's productivity numbers (output per resource unit). Adjust them and watch who <em>should</em> specialize flip in real time.</p>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1.2rem">
+        <div class="ctrl" style="flex:1;min-width:130px">
+          <label>Uzmara — Storm-iron/unit <b><span id="uSiV">12</span></b></label>
+          <input type="range" id="uSi" min="1" max="20" value="12">
+        </div>
+        <div class="ctrl" style="flex:1;min-width:130px">
+          <label>Uzmara — Sungrain/unit <b><span id="uSgV">6</span></b></label>
+          <input type="range" id="uSg" min="1" max="20" value="6">
+        </div>
+      </div>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap">
+        <div class="ctrl" style="flex:1;min-width:130px">
+          <label>Fleuronne — Storm-iron/unit <b><span id="fSiV">8</span></b></label>
+          <input type="range" id="fSi" min="1" max="20" value="8">
+        </div>
+        <div class="ctrl" style="flex:1;min-width:130px">
+          <label>Fleuronne — Sungrain/unit <b><span id="fSgV">2</span></b></label>
+          <input type="range" id="fSg" min="1" max="20" value="2">
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat good"><div class="l">Specialize: Storm-iron</div><div class="v" id="specSi">—</div></div>
+        <div class="stat good"><div class="l">Specialize: Sungrain</div><div class="v" id="specSg">—</div></div>
+      </div>
+      <div id="caMsg" class="note" style="border-left-color:var(--teal);color:var(--teal);background:var(--teal-pale)"></div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">Evidence</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <div class="evidence-flag">✓ Real data — from my Student Worksheet (productivity, opportunity-cost matrix, specialization, PPF constraints).</div>
+      <p>Opportunity-cost matrix from my worksheet. Lower number = comparative advantage (★).</p>
+      <table>
+        <tr><th>Country</th><th>OC of Storm-iron (in Sungrain)</th><th>OC of Sungrain (in Storm-iron)</th></tr>
+        <tr><td>Uzmara</td><td class="n">0.5</td><td class="n">2 ★</td></tr>
+        <tr><td>Fleuronne</td><td class="n">0.25 ★</td><td class="n">4</td></tr>
+      </table>
+      <p style="font-size:.86rem;margin:.9rem 0 .3rem"><strong>Result:</strong> Fleuronne specializes in Storm-iron (OC 0.25 &lt; 0.5); Uzmara specializes in Sungrain (OC 2 &lt; 4).</p>
+      <table>
+        <tr><th>Country</th><th>Constraint</th><th>Max Storm-iron</th><th>Max Sungrain</th></tr>
+        <tr><td>Uzmara</td><td>SI/12 + SG/6 ≤ 100</td><td class="n">1,200</td><td class="n">600</td></tr>
+        <tr><td>Fleuronne</td><td>SI/8 + SG/2 ≤ 100</td><td class="n">800</td><td class="n">200</td></tr>
+      </table>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What Did I Learn?</div>
+    <div class="learn">
+      <div data-anim="up" data-delay="2"><h4>Knowledge</h4><p>Absolute advantage is irrelevant to who should trade. Comparative advantage — lower opportunity cost — drives specialization and mutual gains.</p></div>
+      <div data-anim="up" data-delay="3"><h4>Skills</h4><p>Computing opportunity cost as a ratio, building a decision matrix, and writing the PPF as a linear constraint.</p></div>
+      <div data-anim="up" data-delay="4"><h4>Reflection</h4><p>It surprised me that the weaker country still has something valuable to specialize in. Trade isn't charity to the weak — both sides genuinely win.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P3 H-O ==================== -->
+<section id="p3">
+  <div class="wrap">
+    <div class="proj-head" data-anim="left">
+      <span class="big">03</span>
+      <span class="badge act">Activity · Factor Abundance Lab</span>
+    </div>
+    <h2 style="margin-top:.8rem" data-anim="up" data-delay="1">Heckscher–Ohlin: <em>Factor Abundance</em></h2>
+
+    <div class="sub" data-anim="up" data-delay="2">Project Overview</div>
+    <p data-anim="up" data-delay="2">From my "Resource Abundance and Trade Patterns" lab. Where comparative advantage says <em>specialize</em>, the Heckscher–Ohlin theorem says <em>what</em> you'll specialize in: a country exports the goods that use its <strong>abundant factor</strong> intensively. A capital-rich country exports capital-intensive goods; a labor-rich country exports labor-intensive goods.</p>
+    <p data-anim="up" data-delay="3">The measure is the <strong>Labor-to-Capital ratio (L/K)</strong>. High L/K = labor-intensive good. In my lab, Home is labor-abundant (L/K = 5) and Foreign is capital-abundant (L/K = 2).</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Demonstration — Factor Intensity Sorter</div>
+    <div class="panel" data-anim="left" data-delay="2">
+      <p>Each good has capital units (K) and labor units (L). The bar shows its L/K ratio. Gold goods are labor-intensive (predicted Home exports); dark are capital-intensive.</p>
+      <canvas id="hoChart" height="200" style="margin-top:1rem"></canvas>
+      <span class="note">Home L/K = 5 (labor-abundant) · Foreign L/K = 2 (capital-abundant). Sorted high→low L/K.</span>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">Evidence</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <div class="evidence-flag">✓ Real data — from my factor-intensity table and Home/Foreign endowment classification.</div>
+      <div class="tbl-scroll">
+        <table id="hoTable">
+          <tr><th>Good</th><th>Capital (K)</th><th>Labor (L)</th><th>L/K Ratio</th><th>Intensity</th><th>Predicted Exporter</th></tr>
+        </table>
+      </div>
+      <p style="font-size:.86rem;margin-top:.9rem"><strong>Country endowments:</strong> Home — K 2,000 / L 10,000 → L/K 5 → labor-abundant. Foreign — K 8,000 / L 16,000 → L/K 2 → capital-abundant.</p>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What Did I Learn?</div>
+    <div class="learn">
+      <div data-anim="up" data-delay="2"><h4>Knowledge</h4><p>H-O explains trade patterns through what a country <em>has</em> (its factor endowment), not just its technology. Canada exports timber because it has forests, not better workers.</p></div>
+      <div data-anim="up" data-delay="3"><h4>Skills</h4><p>Computing L/K ratios in a spreadsheet, sorting and classifying goods by factor intensity, and matching them to country endowments to predict exports.</p></div>
+      <div data-anim="up" data-delay="4"><h4>Reflection</h4><p>The Leontief Paradox was the twist: the US exported labor-intensive goods despite being capital-abundant. The clean theory needed better assumptions to survive real data.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P4 7 THEMES ==================== -->
+<section id="p4">
+  <div class="wrap">
+    <div class="proj-head" data-anim="right">
+      <span class="big">04</span>
+      <span class="badge read">Reading · Course Notes</span>
+    </div>
+    <h2 style="margin-top:.8rem" data-anim="up" data-delay="1">The <em>7 Themes</em> of International Economics</h2>
+
+    <div class="sub" data-anim="up" data-delay="2">Project Overview</div>
+    <p data-anim="up" data-delay="2">From my reading notes on why international economics matters. International trade tripled as a share of US GDP since 1960, and unlike domestic trade it crosses different currencies, rules, and governments. The course frames the whole field around <strong>seven recurring themes</strong> — the questions economists keep returning to.</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Demonstration — Theme Explorer</div>
+    <div class="panel" data-anim="blur" data-delay="2">
+      <p>Click any theme to see what it asks and why it matters.</p>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div id="themeDetail">
+        <h4>Pick a theme above</h4>
+        <p>The seven recurring questions that organize international economics.</p>
+      </div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">Evidence</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <div class="evidence-flag">✓ Real data — transcribed from my handwritten reading notes (guiding questions, 7 themes, real-world examples).</div>
+      <p>My notes connected each idea to a real example:</p>
+      <table>
+        <tr><th>Idea from notes</th><th>Real-world anchor</th></tr>
+        <tr><td>Global value chains</td><td>Apple — designed in the US, built across Asia</td></tr>
+        <tr><td>Gains from trade written into law</td><td>Trade deals like USMCA</td></tr>
+        <tr><td>Protectionism follows the losers</td><td>"Politics follows losers, not winners — that's why trade gets blocked"</td></tr>
+        <tr><td>Trade deficits aren't automatically bad</td><td>Foreign investors fill the gap; trade &amp; finance collapsed together in 2009</td></tr>
+        <tr><td>Distributional effects</td><td>Displaced workers don't automatically find new jobs</td></tr>
+      </table>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What Did I Learn?</div>
+    <div class="learn">
+      <div data-anim="up" data-delay="2"><h4>Knowledge</h4><p>The seven themes give a map for every trade debate: gains, patterns, protectionism, balance of payments, exchange rates, policy coordination, capital markets.</p></div>
+      <div data-anim="up" data-delay="3"><h4>Skills</h4><p>Synthesizing dense reading into themes, and linking abstract theory to concrete cases like Apple and USMCA.</p></div>
+      <div data-anim="up" data-delay="4"><h4>Reflection</h4><p>The sharpest insight: "losers are loud and winners are silent." Trade can be a net gain yet stay politically toxic because the costs are concentrated and visible while the benefits are spread thin.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P5 SUSTAINABILITY ==================== -->
+<section id="p5">
+  <div class="wrap">
+    <div class="proj-head" data-anim="left">
+      <span class="big">05</span>
+      <span class="badge read">Reading · Course Notes</span>
+    </div>
+    <h2 style="margin-top:.8rem" data-anim="up" data-delay="1">Trade &amp; <em>Sustainability</em></h2>
+
+    <div class="sub" data-anim="up" data-delay="2">Project Overview</div>
+    <p data-anim="up" data-delay="2">From my reading notes comparing three texts on whether global trade can be sustainable. The guiding question: <em>can the existing global trade system become sustainable, or does sustainability require a deeper change in values and scale?</em> Three voices give three different answers — and they don't agree.</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Demonstration — Three Positions</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <p>The debate in one view. Each thinker answers the same question differently.</p>
+      <div class="stance">
+        <div class="a" data-anim="up" data-delay="2">
+          <span class="who">Le Guin — Carrier Bag</span>
+          <h3>Change the story</h3>
+          <p>Criticizes the "killer story" of conquest and endless growth. The carrier bag represents cooperation and <em>sustaining</em> life. Even "green" systems keep the conquest mindset unless the underlying story changes.</p>
+        </div>
+        <div class="b" data-anim="up" data-delay="3">
+          <span class="who">Hickel — Degrowth</span>
+          <h3>Shrink rich economies</h3>
+          <p>Degrowth = a <em>planned</em> reduction of energy and resource use to protect the planet while improving equality. Rich countries should degrow because they caused most excess CO₂.</p>
+        </div>
+        <div class="c" data-anim="up" data-delay="4">
+          <span class="who">GVC Report 2025</span>
+          <h3>Green growth</h3>
+          <p>Trusts markets: supports green-growth policies like carbon pricing and CBAM. But the report's own data shows global emissions still rising as value chains expand.</p>
+        </div>
+      </div>
+      <div class="note" style="border-left-color:var(--teal);color:var(--teal);background:var(--teal-pale);margin-top:1.2rem">The core tension: if efficiency improves but total volume keeps growing, do emissions actually fall? (Throughput vs GDP.)</div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">Evidence</div>
+    <div class="panel" data-anim="up" data-delay="2">
+      <div class="evidence-flag">✓ Real data — from my handwritten notes (Le Guin / Hickel / GVC Report, key terms, summary).</div>
+      <p>Key terms my notes flagged as the vocabulary of this debate:</p>
+      <table>
+        <tr><th>Term</th><th>What it means in the debate</th></tr>
+        <tr><td>Throughput vs GDP</td><td>Whether we measure resource flow or just dollar value of output</td></tr>
+        <tr><td>Degrowth vs recession</td><td>Planned reduction vs unplanned collapse</td></tr>
+        <tr><td>Absolute decoupling / green growth</td><td>Can emissions fall while the economy grows?</td></tr>
+        <tr><td>ETS / CBAM</td><td>Carbon pricing &amp; border-adjustment policy tools</td></tr>
+        <tr><td>Embodied emissions</td><td>Emissions "hidden" inside imported goods</td></tr>
+      </table>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What Did I Learn?</div>
+    <div class="learn">
+      <div data-anim="up" data-delay="2"><h4>Knowledge</h4><p>Sustainability in trade isn't one position — it ranges from "fix it with carbon pricing" to "the growth system itself is the problem."</p></div>
+      <div data-anim="up" data-delay="3"><h4>Skills</h4><p>Comparing opposing arguments, and spotting where authors agree on facts but disagree on what they mean.</p></div>
+      <div data-anim="up" data-delay="4"><h4>Reflection</h4><p>The unresolved question stuck with me: the GVC report supports green growth, yet its own emissions data keeps rising — raising doubt about whether efficiency alone is ever enough.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== REFLECTION ==================== -->
+<section id="reflection">
+  <div class="wrap">
+    <div class="kicker" data-anim="up">Final Reflection</div>
+    <h2 data-anim="up" data-delay="1">Looking <em>back</em> across the course</h2>
+    <p data-anim="up" data-delay="2">Five concepts, one arc: trade theory starts clean and mathematical (gravity, comparative advantage, H-O), then collides with reality — politics, displaced workers, and the planet. The models predict; the world complicates.</p>
+
+    <div class="ref-grid">
+      <div class="ref-card" data-anim="up" data-delay="2">
+        <span class="tag">Most Interesting</span>
+        <h3>Gravity Model</h3>
+        <p>Watching two variables — GDP and distance — predict real trade so well was striking. But the <em>misses</em> (India–Pakistan trading far below prediction) taught me more than the hits: the model can't see politics.</p>
+      </div>
+      <div class="ref-card" data-anim="up" data-delay="3">
+        <span class="tag">Most Challenging</span>
+        <h3>Heckscher–Ohlin</h3>
+        <p>The theory was clean until the Leontief Paradox broke it — the US exported labor-intensive goods despite being capital-abundant. Reconciling elegant theory with messy data was the hardest part.</p>
+      </div>
+      <div class="ref-card" data-anim="up" data-delay="4">
+        <span class="tag">Most Valuable</span>
+        <h3>Comparative Advantage</h3>
+        <p>The idea that even a country worse at everything still gains from trade reshaped how I think about cooperation, careers, and economies. It's the engine under everything else.</p>
+      </div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1" style="margin-top:3.5rem">How my understanding changed</div>
+    <p data-anim="up" data-delay="2">I started thinking trade was simply "countries buying and selling." I finished seeing it as a system with a clear logic (specialization creates mutual gains; size and distance explain most flows) but unequal outcomes — "losers are loud and winners are silent," which is why economically beneficial trade can still be politically blocked.</p>
+
+    <div class="sub" data-anim="up" data-delay="1">Skills developed</div>
+    <div class="learn">
+      <div data-anim="scale" data-delay="2"><h4>Modeling</h4><p>Building the gravity formula, opportunity-cost matrices, and L/K ratios from raw data in spreadsheets.</p></div>
+      <div data-anim="scale" data-delay="3"><h4>Data analysis</h4><p>Deriving constants, reading residuals, sorting and classifying, and judging when a model fits vs fails.</p></div>
+      <div data-anim="scale" data-delay="4"><h4>Critical thinking</h4><p>Holding competing views (green growth vs degrowth) side by side without collapsing them into one easy answer.</p></div>
+    </div>
+
+    <div class="sub" data-anim="up" data-delay="1">What I'd explore next</div>
+    <p class="muted" data-anim="up" data-delay="2">Does comparative advantage still hold when governments heavily subsidize sectors? Did the China–US trade war actually work? The Ricardian model, H-O extensions, and New Trade Theory as the next layer up.</p>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="wrap">
+    <div class="brand">Vincent <em>Devano</em></div>
+    <div class="divider"></div>
+    <p>International Trade — Course Portfolio &nbsp;·&nbsp; Built with HTML, CSS &amp; Chart.js</p>
+  </div>
+</footer>
+
+<!-- ============================
+     JAVASCRIPT
+     ============================ -->
+<script>
+/* ---------- SCROLL PROGRESS ---------- */
+window.addEventListener('scroll',()=>{
+  const scrolled=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress-bar').style.width=scrolled+'%';
+  document.getElementById('mainNav').classList.toggle('nav-scrolled',window.scrollY>60);
+},{ passive:true });
+
+/* ---------- CUSTOM CURSOR ---------- */
+const cDot=document.getElementById('cDot'),cRing=document.getElementById('cRing');
+if(window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{
+    cDot.style.left=e.clientX+'px';
+    cDot.style.top=e.clientY+'px';
+    requestAnimationFrame(()=>{
+      cRing.style.left=e.clientX+'px';
+      cRing.style.top=e.clientY+'px';
+    });
+  },{passive:true});
+  document.querySelectorAll('a,button,.card,.theme-btn,.learn>div,.ref-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{
+      cRing.style.width='50px';cRing.style.height='50px';cRing.style.opacity='.8';
+    });
+    el.addEventListener('mouseleave',()=>{
+      cRing.style.width='32px';cRing.style.height='32px';cRing.style.opacity='.55';
+    });
+  });
+} else {
+  cDot.style.display='none';cRing.style.display='none';
+}
+
+/* ---------- SCROLL ANIMATIONS ---------- */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('in');
+  });
+},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('[data-anim]').forEach(el=>obs.observe(el));
+
+/* ---------- P1 GRAVITY ---------- */
+(function(){
+  const GDP={India:4130,Bangladesh:519.29,Nepal:49.11,Pakistan:410.50,Indonesia:1550,Kazakhstan:300.05,Russia:2540.66,Uzbekistan:159.20};
+  const A=0.0323;
+  const pairs=[
+    ['India','Bangladesh',48.84,13.16,-35.68,'Below'],
+    ['India','Nepal',8.14,7.82,-0.32,'Below'],
+    ['India','Pakistan',79.57,1.19,-78.38,'Below'],
+    ['India','Indonesia',42.51,29.69,-12.82,'Below'],
+    ['India','Kazakhstan',22.14,1.07,-21.07,'Below'],
+    ['Russia','Kazakhstan',10.86,27.75,16.89,'Above'],
+    ['Russia','Uzbekistan',4.69,10.69,6.00,'Above'],
+    ['Kazakhstan','Uzbekistan',1.25,4.17,2.92,'Above'],
+    ['Bangladesh','Pakistan',3.13,0.82,-2.31,'Below'],
+    ['Bangladesh','Indonesia',6.87,3.14,-3.73,'Below'],
+    ['Indonesia','Pakistan',3.94,4.06,0.12,'Above'],
+    ['Uzbekistan','India',13.50,1.02,-12.48,'Below'],
+  ];
+  const selA=document.getElementById('gA'),selB=document.getElementById('gB');
+  Object.keys(GDP).forEach(c=>{selA.add(new Option(c,c));selB.add(new Option(c,c));});
+  selA.value='India';selB.value='Bangladesh';
+  const dist=document.getElementById('gDist');
+  function calc(){
+    const ga=GDP[selA.value],gb=GDP[selB.value],d=+dist.value;
+    document.getElementById('gDistV').textContent=d.toLocaleString();
+    const mass=ga*gb,pred=A*mass/d;
+    document.getElementById('gMass').textContent=(mass/1000).toFixed(0)+'k';
+    document.getElementById('gPred').textContent=pred.toFixed(2);
+  }
+  selA.onchange=selB.onchange=dist.oninput=calc;calc();
+  const t=document.getElementById('gravTable');
+  pairs.forEach(p=>{
+    const tr=t.insertRow();
+    tr.innerHTML=`<td>${p[0]}</td><td>${p[1]}</td><td class="n">${p[2].toFixed(2)}</td><td class="n">${p[3].toFixed(2)}</td><td class="n ${p[5]==='Above'?'above':'below'}">${p[4].toFixed(2)}</td><td class="${p[5]==='Above'?'above':'below'}">${p[5]}</td>`;
+  });
+  new Chart(document.getElementById('gravChart'),{
+    type:'bar',
+    data:{
+      labels:pairs.map(p=>p[0].slice(0,3)+'–'+p[1].slice(0,3)),
+      datasets:[{
+        label:'Residual (Actual − Predicted, $bn)',
+        data:pairs.map(p=>p[4]),
+        backgroundColor:pairs.map(p=>p[5]==='Above'?'rgba(42,107,95,.75)':'rgba(139,58,47,.75)'),
+        borderColor:pairs.map(p=>p[5]==='Above'?'#2A6B5F':'#8B3A2F'),
+        borderWidth:1,borderRadius:2,
+      }]
+    },
+    options:{
+      responsive:true,
+      animation:{duration:1400,easing:'easeOutQuart'},
+      plugins:{
+        legend:{labels:{font:{family:'DM Sans',size:11},color:'#7A7570',boxWidth:10}},
+      },
+      scales:{
+        x:{ticks:{font:{family:'Space Mono',size:8},color:'#7A7570',maxRotation:60,minRotation:60},grid:{color:'rgba(0,0,0,.04)'}},
+        y:{title:{display:true,text:'Residual ($bn)',font:{family:'DM Sans',size:10},color:'#7A7570'},ticks:{font:{family:'Space Mono',size:9},color:'#7A7570'},grid:{color:'rgba(0,0,0,.04)'}}
+      }
+    }
+  });
+})();
+
+/* ---------- P2 COMPARATIVE ADVANTAGE ---------- */
+(function(){
+  const ids=['uSi','uSg','fSi','fSg'],el={};
+  ids.forEach(i=>{el[i]=document.getElementById(i);el[i+'V']=document.getElementById(i+'V');});
+  function upd(){
+    const uSi=+el.uSi.value,uSg=+el.uSg.value,fSi=+el.fSi.value,fSg=+el.fSg.value;
+    ids.forEach(i=>el[i+'V'].textContent=el[i].value);
+    const ocUz_Si=uSg/uSi,ocFl_Si=fSg/fSi,ocUz_Sg=uSi/uSg,ocFl_Sg=fSi/fSg;
+    const siWinner=ocUz_Si<ocFl_Si?'Uzmara':(ocFl_Si<ocUz_Si?'Fleuronne':'Tie');
+    const sgWinner=ocUz_Sg<ocFl_Sg?'Uzmara':(ocFl_Sg<ocUz_Sg?'Fleuronne':'Tie');
+    document.getElementById('specSi').textContent=siWinner;
+    document.getElementById('specSg').textContent=sgWinner;
+    document.getElementById('caMsg').innerHTML=`Storm-iron OC — Uzmara ${ocUz_Si.toFixed(2)} vs Fleuronne ${ocFl_Si.toFixed(2)}&nbsp;·&nbsp;Sungrain OC — Uzmara ${ocUz_Sg.toFixed(2)} vs Fleuronne ${ocFl_Sg.toFixed(2)}. Lower opportunity cost = comparative advantage.`;
+  }
+  ids.forEach(i=>el[i].oninput=upd);upd();
+})();
+
+/* ---------- P3 H-O ---------- */
+(function(){
+  let goods=[
+    ['Hand-sewn Apparel',10,90],['Call Center Services',15,85],
+    ['Footwear',20,80],['Textiles',25,75],['Wheat',40,60],
+    ['Smartphones',50,50],['Luxury Watches',60,40],['Steel',70,30],
+    ['Semiconductors',80,20],['Petrodollars',95,5]
+  ].map(g=>({name:g[0],K:g[1],L:g[2],lk:+(g[2]/g[1]).toFixed(2)}));
+  goods.sort((a,b)=>b.lk-a.lk);
+  goods.forEach(g=>{
+    g.intensity=g.lk>1?'Labor-intensive':(g.lk<1?'Capital-intensive':'Balanced');
+    g.exporter=g.lk>1?'Home (labor)':(g.lk<1?'Foreign (capital)':'Either');
+  });
+  const t=document.getElementById('hoTable');
+  goods.forEach(g=>{
+    const tr=t.insertRow();
+    tr.innerHTML=`<td>${g.name}</td><td class="n">${g.K}</td><td class="n">${g.L}</td><td class="n">${g.lk}</td><td>${g.intensity}</td><td>${g.exporter}</td>`;
+  });
+  new Chart(document.getElementById('hoChart'),{
+    type:'bar',
+    data:{
+      labels:goods.map(g=>g.name),
+      datasets:[{
+        label:'L/K ratio',
+        data:goods.map(g=>g.lk),
+        backgroundColor:goods.map(g=>g.lk>1?'rgba(184,146,74,.75)':(g.lk<1?'rgba(45,41,38,.7)':'rgba(42,107,95,.7)')),
+        borderColor:goods.map(g=>g.lk>1?'#B8924A':(g.lk<1?'#2D2926':'#2A6B5F')),
+        borderWidth:1,borderRadius:2,
+      }]
+    },
+    options:{
+      indexAxis:'y',responsive:true,
+      animation:{duration:1600,easing:'easeOutQuart'},
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{afterLabel:c=>goods[c.dataIndex].intensity+' → '+goods[c.dataIndex].exporter}}
+      },
+      scales:{
+        x:{title:{display:true,text:'L/K ratio (>1 labor · <1 capital)',font:{family:'DM Sans',size:9},color:'#7A7570'},ticks:{font:{family:'Space Mono',size:8},color:'#7A7570'},grid:{color:'rgba(0,0,0,.04)'}},
+        y:{ticks:{font:{family:'DM Sans',size:9},color:'#2D2926'},grid:{display:false}}
+      }
+    }
+  });
+})();
+
+/* ---------- P4 7 THEMES ---------- */
+(function(){
+  const themes=[
+    ['Gains from Trade','Both sides benefit even if one is better at everything. Comparative advantage applies to goods, labor, capital, and assets — specialization creates mutual gains.'],
+    ['Pattern of Trade','Who trades what with whom? Driven mainly by GDP size and distance (gravity model) and by factor endowments (Heckscher–Ohlin).'],
+    ['Protectionism','Tariffs and quotas to protect local industries. Stays politically popular because the losers from trade are loud and the winners are silent.'],
+    ['Balance of Payments','Trade deficits aren\'t automatically bad — foreign investors fill the gap. Trade and finance can collapse together, as in 2009.'],
+    ['Exchange-Rate Determination','Each country has its own currency, making international trade more complex than domestic trade. Exchange rates shape competitiveness.'],
+    ['Policy Coordination','Trade agreements (like USMCA) reduce conflicts and improve cooperation — gains-from-trade logic written into law.'],
+    ['International Capital Markets','Money, not just goods, crosses borders. Capital flows link economies and can amplify both growth and crises.'],
+  ];
+  const grid=document.getElementById('themeGrid'),det=document.getElementById('themeDetail');
+  themes.forEach((th,i)=>{
+    const b=document.createElement('button');
+    b.className='theme-btn';
+    b.textContent=(i+1)+'. '+th[0];
+    b.onclick=()=>{
+      document.querySelectorAll('#themeGrid .theme-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      det.style.opacity='0';det.style.transform='translateY(8px)';
+      setTimeout(()=>{
+        det.innerHTML='<h4>'+th[0]+'</h4><p>'+th[1]+'</p>';
+        det.style.opacity='1';det.style.transform='translateY(0)';
+      },180);
+    };
+    grid.appendChild(b);
+  });
+  det.style.transition='opacity .3s,transform .3s';
+})();
+</script>
+</body>
+</html>
